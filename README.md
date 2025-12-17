@@ -11,6 +11,6 @@ Code Snippet / Problem Set from Object-Oriented Data Structure coursework at KMI
 7. AVL Tree
 8. Sorting
 9. Searching
-10. Graph
+10. ~~Graph~~
 
 *Note that some problems are randomly chosen by the system, so some exercise may not match the other people problem set found on others' repository.*
