@@ -8,7 +8,7 @@ class AVLTree:
     def _insert(self, node, movie):
         if not node:
             return Node(Movie(movie[0], movie[1]))
-        elif movie[1] < node.data.rating:
+        if movie[1] < node.data.rating:
             node.left = self._insert(node.left, movie)
         else:
             node.right = self._insert(node.right, movie)
@@ -19,9 +19,22 @@ class AVLTree:
 
     def _remove(self, node, movieName):
         if not node:
-            return node
-        # remove movie in inorder successor, root
-        # node stores Movie class which contains Name and Rating 
+            return None
+
+        if movieName == node.data.title:
+            if not node.left:
+                return node.right
+            if not node.right:
+                return node.left
+            successor = self.getMin(node.right)
+            node.data = successor.data
+            node.right = self._remove(node.right, successor.data.title)
+        else:
+            node.left = self._remove(node.left, movieName)
+            node.right = self._remove(node.right, movieName)
+
+        return self.balance(node)
+
 
     def top(self, number):
         return self._top(self.root, number)
@@ -29,10 +42,12 @@ class AVLTree:
     def _top(self, node, number):
         if node is None or number == 0:
             return []
-        ## TODO
-        ## Returns top number movies (e.g number 3 returns top 3 rating)
-        ##
-        pass
+        result = []
+        result.extend(self._top(node.right, number))
+        if len(result) < number:
+            result.append(node.data)
+            result.extend(self._top(node.left, number - len(result)))
+        return result[:number]
 
     def getRatingRange(self, start, end):
         return self._getRatingRange(self.root, start, end)
@@ -40,26 +55,28 @@ class AVLTree:
     def _getRatingRange(self, node, start, end):
         if node is None:
             return []
-        ###
-        ### TODO: get within range instead
-        ###
-        pass
+        result = []
+        
+        if start <= node.data.rating:
+            result.extend(self._getRatingRange(node.left, start, end))
+        if start <= node.data.rating <= end:
+            result.append(node.data)
+        if end >= node.data.rating:
+            result.extend(self._getRatingRange(node.right, start, end))
+        
+        return result
     
     def balance(self, node):    #balance current node which return new root node
         BF = node.balanceFactor()
-        if not node:
-            return node
-
-        if BF > 1:
-            if node.left and node.left.balanceFactor() < 0:
-                node.left.rotateLeft()
-            node.rotateRight()
-        elif BF < -1:
-            if node.right and node.right.balanceFactor() > 0:
-                node.right.rotateRight()
-            node.rotateLeft()
-
         node.setHeight()
+        if BF < -1:
+            if node.left and node.left.balanceFactor() > 0:
+                node.left = node.left.rotateLeft()
+            return node.rotateRight()
+        if BF > 1:
+            if node.right and node.right.balanceFactor() < 0:
+                node.right = node.right.rotateRight()
+            return node.rotateLeft()
         return node
 
     def getMin(self, node): #Get minimum rating node
